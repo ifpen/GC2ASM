@@ -33,11 +33,20 @@ public class ChFileFactory {
         try (RandomAccessFile input = new RandomAccessFile(chFilePath.toFile(), "r")) {
             String version = readString(input, false);
 
-            return switch (version) {
+            ChFile chFile = switch (version) {
                 case "179" -> new ChFile179(input);
                 case "181" -> new ChFile181(input);
                 default -> throw new IOException("version not supported");
             };
+            chFile.nameDetectorIfMissing(detectorNameFromFileName(chFilePath));
+            return chFile;
         }
+    }
+
+    /** ChemStation names a signal's file after its detector and signal: FID1A.ch. */
+    private static String detectorNameFromFileName(Path chFilePath) {
+        String fileName = chFilePath.getFileName().toString();
+        int extension = fileName.lastIndexOf('.');
+        return extension < 0 ? fileName : fileName.substring(0, extension);
     }
 }

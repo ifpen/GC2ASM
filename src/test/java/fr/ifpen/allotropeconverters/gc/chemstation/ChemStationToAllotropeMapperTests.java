@@ -218,4 +218,26 @@ class ChemStationToAllotropeMapperTests {
                 .getMeasurementAggregateDocument()
                 .getMeasurementDocument()).hasSize(3);
     }
+
+    @Test
+    void writesUnidentifiedPeakAreaAsIntegratedInPicoampereSeconds() throws IOException {
+        ChemStationToAllotropeMapper mapper = new ChemStationToAllotropeMapperBuilder().withZoneId(TestConstants.TIME_ZONE_PARIS).build();
+
+        GasChromatographySimpleModel embedSchema = mapper.fromFolder(TestConstants.RESOURCE_THREE_CHANNELS_D_FOLDER);
+
+        var fidMeasurement = embedSchema.getGasChromatographyAggregateDocument()
+                .getGasChromatographyDocument().get(0)
+                .getMeasurementAggregateDocument()
+                .getMeasurementDocument().get(0);
+        List<ChromatographyPeak> fidPeaks = fidMeasurement.getProcessedDataAggregateDocument()
+                .getProcessedDataDocument().get(0)
+                .getPeakList().getPeak();
+
+        // Result.xml, FID1 A, integration row at 10.447354 min: <Area>1125.840942</Area>, matches no compound.
+        ChromatographyPeak unidentified = fidPeaks.get(16);
+        Assertions.assertThat(unidentified.getWrittenName()).isNull();
+        Assertions.assertThat(unidentified.getRetentionTime().getValue()).isCloseTo(10.447354 * 60, Percentage.withPercentage(0.0001));
+        Assertions.assertThat(unidentified.getPeakArea().getValue()).isEqualTo(1125.840942);
+        Assertions.assertThat(unidentified.getPeakArea().getUnit()).isEqualTo("pA.s");
+    }
 }

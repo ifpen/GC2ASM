@@ -240,4 +240,66 @@ class ChemStationToAllotropeMapperTests {
         Assertions.assertThat(unidentified.getPeakArea().getValue()).isEqualTo(1125.840942);
         Assertions.assertThat(unidentified.getPeakArea().getUnit()).isEqualTo("pA.s");
     }
+
+    @Test
+    void writesIntegrationDetailsOfIdentifiedPeaks() throws IOException {
+        ChemStationToAllotropeMapper mapper = new ChemStationToAllotropeMapperBuilder().withZoneId(TestConstants.TIME_ZONE_PARIS).build();
+
+        GasChromatographySimpleModel embedSchema = mapper.fromFolder(TestConstants.RESOURCE_THREE_CHANNELS_D_FOLDER);
+
+        var fidMeasurement = embedSchema.getGasChromatographyAggregateDocument()
+                .getGasChromatographyDocument().get(0)
+                .getMeasurementAggregateDocument()
+                .getMeasurementDocument().get(0);
+        List<ChromatographyPeak> fidPeaks = fidMeasurement.getProcessedDataAggregateDocument()
+                .getProcessedDataDocument().get(0)
+                .getPeakList().getPeak();
+
+        // Result.xml, FID1 A, integration row at 2.522445 min, matched by compound 1 (3-STD-I-ETHANE).
+        ChromatographyPeak identified = fidPeaks.get(0);
+        Assertions.assertThat(identified.getIdentifier()).isEqualTo("1");
+        Assertions.assertThat(identified.getWrittenName()).isEqualTo("3-STD-I-ETHANE");
+        Assertions.assertThat(identified.getRetentionTime().getValue()).isCloseTo(2.522445 * 60, Percentage.withPercentage(0.0001));
+        Assertions.assertThat(identified.getPeakArea().getValue()).isEqualTo(51043.152344);
+        Assertions.assertThat(identified.getPeakArea().getUnit()).isEqualTo("pA.s");
+        Assertions.assertThat(identified.getPeakHeight().getValue()).isEqualTo(47572.695313);
+        Assertions.assertThat(identified.getPeakHeight().getUnit()).isEqualTo("pA");
+        Assertions.assertThat(identified.getPeakStart().getValue()).isCloseTo(2.491235 * 60, Percentage.withPercentage(0.0001));
+        Assertions.assertThat(identified.getPeakEnd().getValue()).isCloseTo(2.794575 * 60, Percentage.withPercentage(0.0001));
+        Assertions.assertThat(identified.getPeakWidthAtHalfHeight().getValue()).isCloseTo(0.016518 * 60, Percentage.withPercentage(0.0001));
+        Assertions.assertThat(identified.getRelativePeakArea().getValue()).isEqualTo(41.542521);
+        Assertions.assertThat(identified.getRelativePeakHeight().getValue()).isEqualTo(89.56626);
+        Assertions.assertThat(identified.getAsymmetryFactorMeasuredAt5PercentHeight().getValue()).isEqualTo(0.586666);
+    }
+
+    @Test
+    void writesPeakAreaAndHeightInTheUnitsOfTheirSignal() throws IOException {
+        ChemStationToAllotropeMapper mapper = new ChemStationToAllotropeMapperBuilder().withZoneId(TestConstants.TIME_ZONE_PARIS).build();
+
+        GasChromatographySimpleModel embedSchema = mapper.fromFolder(TestConstants.RESOURCE_THREE_CHANNELS_D_FOLDER);
+
+        var tcdMeasurement = embedSchema.getGasChromatographyAggregateDocument()
+                .getGasChromatographyDocument().get(0)
+                .getMeasurementAggregateDocument()
+                .getMeasurementDocument().stream()
+                .filter(measurement -> "TCD3".equals(measurement.getDetectionType()))
+                .findFirst().orElseThrow();
+        List<ChromatographyPeak> tcdPeaks = tcdMeasurement.getProcessedDataAggregateDocument()
+                .getProcessedDataDocument().get(0)
+                .getPeakList().getPeak();
+
+        // Result.xml, TCD3 C: <YUnits>25 µV</YUnits>; compound 3 (5-STD-I-HYDROGENE) has <Area Unit="25 µV*s">.
+        ChromatographyPeak identified = tcdPeaks.stream()
+                .filter(peak -> "5-STD-I-HYDROGENE".equals(peak.getWrittenName()))
+                .findFirst().orElseThrow();
+        // Heights and areas count 25 µV units: written in µV, times 25, like the chromatogram values.
+        Assertions.assertThat(identified.getPeakArea().getValue()).isCloseTo(3504.26416 * 25, Percentage.withPercentage(0.0001));
+        Assertions.assertThat(identified.getPeakArea().getUnit()).isEqualTo("µV.s");
+        Assertions.assertThat(identified.getPeakHeight().getValue()).isCloseTo(1586.716675 * 25, Percentage.withPercentage(0.0001));
+        Assertions.assertThat(identified.getPeakHeight().getUnit()).isEqualTo("µV");
+        Assertions.assertThat(tcdPeaks).allSatisfy(peak -> {
+            Assertions.assertThat(peak.getPeakArea().getUnit()).isEqualTo("µV.s");
+            Assertions.assertThat(peak.getPeakHeight().getUnit()).isEqualTo("µV");
+        });
+    }
 }

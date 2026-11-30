@@ -82,6 +82,8 @@ public class DomResultXmlReader implements ResultXmlReader {
                         detectorLabel,
                         signalIdentifier,
                         signalDescription,
+                        signal.getXUnits(),
+                        signal.getYUnits(),
                         integrationRows
                 ));
             }

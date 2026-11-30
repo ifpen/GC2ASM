@@ -40,6 +40,39 @@ GcToAllotropeJsonConverter customizedConverter = new GcToAllotropeJsonConverter(
 // [...]
 ```
 
+## Development
+
+The project only needs JDK 17 and Maven: use whatever local setup you prefer.
+
+### Docker Sandbox (optional)
+
+If you want to work with an AI coding agent in an isolated environment, the repository
+includes a [Docker Sandboxes][docker-sandboxes] environment (`sbxenv.yaml`). It runs
+Claude Code with the published mise kit, which installs the JDK and Maven versions pinned in
+`.mise.toml`, and a small network-policy kit (`.sandbox/mise-network`) that only allows
+the hosts needed to download that toolchain and Maven dependencies.
+
+Install Docker Sandboxes ([platform requirements][docker-sandboxes-install]), then sign in:
+
+```shell
+winget install Docker.sbx   # Windows; see the installation guide for macOS and Linux
+sbx login
+```
+
+From the repository root, review and start the environment:
+
+```shell
+sbx env plan
+sbx env run
+```
+
+Inside the sandbox, install the pinned toolchain once, then build as usual:
+
+```shell
+mise install
+mvn package
+```
+
 ## Supported files
 
 - Chemstation V179
@@ -65,3 +98,5 @@ The [ASM JSON schemas][asm] are available under [CC-BY-NC 4.0][cc-by-nc-4.0] ter
 [ifpen]: https://www.ifpenergiesnouvelles.com/
 [asm]: https://www.allotrope.org/asm
 [cc-by-nc-4.0]: https://creativecommons.org/licenses/by-nc/4.0/
+[docker-sandboxes]: https://docs.docker.com/ai/sandboxes/
+[docker-sandboxes-install]: https://docs.docker.com/ai/sandboxes/install/

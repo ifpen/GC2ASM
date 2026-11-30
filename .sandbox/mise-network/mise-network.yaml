@@ -1,0 +1,16 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+displayName: GC2ASM build tool downloads
+description: Egress hosts used to install this project's pinned mise toolchain (JDK 17, Maven) and resolve Maven dependencies.
+kind: mixin
+
+capabilities:
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      runtime:
+        allow:
+          - mise-java.jdx.dev
+          - api.github.com
+          - archive.apache.org
+          - repo1.maven.org
+          - repo.maven.apache.org

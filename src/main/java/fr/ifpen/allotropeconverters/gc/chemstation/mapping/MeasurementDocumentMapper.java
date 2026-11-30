@@ -86,8 +86,8 @@ public class MeasurementDocumentMapper {
                 }
                 if (row.area() != null){
                     QuantityValue peakPeakArea = new QuantityValue();
-                    peakPeakArea.setUnit("pA.S");
-                    peakPeakArea.setValue(row.area() * 60);
+                    peakPeakArea.setUnit("pA.s");
+                    peakPeakArea.setValue(row.area());
                     peak.setPeakArea(peakPeakArea);
                 }
                 if (row.height() != null) {

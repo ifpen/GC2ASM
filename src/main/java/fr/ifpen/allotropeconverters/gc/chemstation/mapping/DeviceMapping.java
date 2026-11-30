@@ -1,6 +1,7 @@
 package fr.ifpen.allotropeconverters.gc.chemstation.mapping;
 
 import fr.ifpen.allotropeconverters.allotrope_models.*;
+import fr.ifpen.allotropeconverters.allotrope_models.gc.*;
 import fr.ifpen.allotropeconverters.gc.chemstation.domain.DetectorKind;
 import fr.ifpen.allotropeconverters.gc.chemstation.infra.ResultXmlReader;
 
@@ -9,8 +10,8 @@ import java.util.List;
 
 public class DeviceMapping {
 
-    public DeviceSystemDocument toDeviceSystem(ResultXmlReader.ResultData data) {
-        DeviceSystemDocument system = new DeviceSystemDocument();
+    public GcDeviceSystemDocument toDeviceSystem(ResultXmlReader.ResultData data) {
+        GcDeviceSystemDocument system = new GcDeviceSystemDocument();
         system.setAssetManagementIdentifier(data.instrumentName());
 
         List<DeviceDocument> devices = new ArrayList<>();
@@ -23,10 +24,10 @@ public class DeviceMapping {
         return system;
     }
 
-    public DeviceControlAggregateDocument toDeviceControlForSignal(ResultXmlReader.SignalRecord signal) {
-        DeviceControlDocument ctrl = new DeviceControlDocument();
+    public ChromatographyDeviceControlAggregateDocument toDeviceControlForSignal(ResultXmlReader.SignalRecord signal) {
+        ChromatographyDeviceControlDocument ctrl = new ChromatographyDeviceControlDocument();
         ctrl.setDeviceType(DetectorKind.fromRaw(signal.detectorRaw()).toAllotropeName());
-        DeviceControlAggregateDocument agg = new DeviceControlAggregateDocument();
+        ChromatographyDeviceControlAggregateDocument agg = new ChromatographyDeviceControlAggregateDocument();
         agg.setDeviceControlDocument(List.of(ctrl));
         return agg;
     }

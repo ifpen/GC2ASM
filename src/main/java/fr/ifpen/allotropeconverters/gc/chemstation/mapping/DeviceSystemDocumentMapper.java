@@ -1,7 +1,7 @@
 package fr.ifpen.allotropeconverters.gc.chemstation.mapping;
 
 import fr.ifpen.allotropeconverters.allotrope_models.DeviceDocument;
-import fr.ifpen.allotropeconverters.allotrope_models.DeviceSystemDocument;
+import fr.ifpen.allotropeconverters.allotrope_models.gc.GcDeviceSystemDocument;
 import fr.ifpen.allotropeconverters.gc.chemstation.domain.DetectorKind;
 import fr.ifpen.allotropeconverters.gc.chemstation.infra.ResultXmlReader;
 
@@ -11,8 +11,8 @@ import java.util.List;
 /** Mappe le système de devices (tous les détecteurs présents). */
 public class DeviceSystemDocumentMapper {
 
-    public DeviceSystemDocument toDeviceSystemDocument(ResultXmlReader.ResultData resultData) {
-        DeviceSystemDocument system = new DeviceSystemDocument();
+    public GcDeviceSystemDocument toDeviceSystemDocument(ResultXmlReader.ResultData resultData) {
+        GcDeviceSystemDocument system = new GcDeviceSystemDocument();
         system.setAssetManagementIdentifier(resultData.instrumentName());
 
         List<DeviceDocument> devices = new ArrayList<>();
@@ -25,8 +25,8 @@ public class DeviceSystemDocumentMapper {
         return system;
     }
 
-    public DeviceSystemDocument getDefaultDeviceSystemDocument(){
-        DeviceSystemDocument deviceSystemDocument = new DeviceSystemDocument();
+    public GcDeviceSystemDocument getDefaultDeviceSystemDocument(){
+        GcDeviceSystemDocument deviceSystemDocument = new GcDeviceSystemDocument();
         deviceSystemDocument.setAssetManagementIdentifier("");
         return deviceSystemDocument;
     }

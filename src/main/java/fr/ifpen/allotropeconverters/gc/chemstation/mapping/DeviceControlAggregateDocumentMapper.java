@@ -1,7 +1,7 @@
 package fr.ifpen.allotropeconverters.gc.chemstation.mapping;
 
-import fr.ifpen.allotropeconverters.allotrope_models.DeviceControlAggregateDocument;
-import fr.ifpen.allotropeconverters.allotrope_models.DeviceControlDocument;
+import fr.ifpen.allotropeconverters.allotrope_models.ChromatographyDeviceControlAggregateDocument;
+import fr.ifpen.allotropeconverters.allotrope_models.ChromatographyDeviceControlDocument;
 import fr.ifpen.allotropeconverters.gc.chemstation.domain.DetectorKind;
 import fr.ifpen.allotropeconverters.gc.chemstation.infra.ResultXmlReader;
 
@@ -10,10 +10,10 @@ import java.util.List;
 /** Mappe les métadonnées de contrôle device pour un signal. */
 public class DeviceControlAggregateDocumentMapper {
 
-    public DeviceControlAggregateDocument toDeviceControlAggregateDocument(ResultXmlReader.SignalRecord signal) {
-        DeviceControlDocument control = new DeviceControlDocument();
+    public ChromatographyDeviceControlAggregateDocument toDeviceControlAggregateDocument(ResultXmlReader.SignalRecord signal) {
+        ChromatographyDeviceControlDocument control = new ChromatographyDeviceControlDocument();
         control.setDeviceType(DetectorKind.fromRaw(signal.detectorRaw()).toAllotropeName());
-        DeviceControlAggregateDocument aggregate = new DeviceControlAggregateDocument();
+        ChromatographyDeviceControlAggregateDocument aggregate = new ChromatographyDeviceControlAggregateDocument();
         aggregate.setDeviceControlDocument(List.of(control));
         return aggregate;
     }

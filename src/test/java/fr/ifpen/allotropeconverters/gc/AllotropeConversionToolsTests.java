@@ -5,7 +5,7 @@ import com.networknt.schema.InputFormat;
 import com.networknt.schema.Schema;
 import com.networknt.schema.SchemaRegistry;
 import com.networknt.schema.SpecificationVersion;
-import fr.ifpen.allotropeconverters.allotrope_models.GasChromatographySimpleModel;
+import fr.ifpen.allotropeconverters.allotrope_models.gc.GasChromatographySimpleModel;
 import fr.ifpen.allotropeconverters.gc.chemstation.ChemStationToAllotropeMapper;
 import fr.ifpen.allotropeconverters.gc.chemstation.ChemStationToAllotropeMapperBuilder;
 import jakarta.xml.bind.JAXBException;

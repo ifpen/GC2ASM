@@ -12,6 +12,8 @@ public interface ResultXmlReader {
                         String detectorRaw,               // "FID1"
                         String signalIdRaw,               // "A"
                         String signalDescription,         // "FID1 A, Front Signal"
+                        String xUnits,                    // "min"
+                        String yUnits,                    // "pA", "25 µV"
                         List<IntegrationRow> integrationRows) {}
 
 

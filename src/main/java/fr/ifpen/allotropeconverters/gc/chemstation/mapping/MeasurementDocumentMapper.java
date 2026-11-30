@@ -68,79 +68,13 @@ public class MeasurementDocumentMapper {
                 deviceControlAggregateDocumentMapper.toDeviceControlAggregateDocument(signal));
 
         List<ChromatographyPeak> peaks = new ArrayList<>();
+        SignalUnits signalUnits = signal.integrationRows().isEmpty() ? null : SignalUnits.of(signal.xUnits(), signal.yUnits());
         String signalDescUpper = signal.signalDescription().trim().toUpperCase();
 
         for (IntegrationRow row : signal.integrationRows()) {
             var matched = peakAssociationService.findCompoundFor(compoundIndex, signalDescUpper, row.retentionTimeMinutes());
-            ChromatographyPeak peak;
-            if (matched.isPresent()) {
-                peak = peakMapper.mapPeakFromCompound((CompoundType) matched.orElseThrow().jaxbCompound());
-            } else {
-                peak = new ChromatographyPeak();
-
-                if (row.retentionTimeMinutes() != null) {
-                    SecondsQuantityValue peakRetentionTime = new SecondsQuantityValue();
-                    peakRetentionTime.setUnit(SecondsQuantityValue.UnitEnum.S);
-                    peakRetentionTime.setValue(row.retentionTimeMinutes() * 60);
-                    peak.setRetentionTime(peakRetentionTime);
-                }
-                if (row.area() != null){
-                    QuantityValue peakPeakArea = new QuantityValue();
-                    peakPeakArea.setUnit("pA.s");
-                    peakPeakArea.setValue(row.area());
-                    peak.setPeakArea(peakPeakArea);
-                }
-                if (row.height() != null) {
-                    QuantityValue peakPeakHeight = new QuantityValue();
-                    peakPeakHeight.setUnit("pA");
-                    peakPeakHeight.setValue(row.height());
-                    peak.setPeakHeight(peakPeakHeight);
-                }
-
-                if (row.width() != null){
-                    SecondsQuantityValue peakPeakWidthAtHalfHeight = new SecondsQuantityValue();
-                    peakPeakWidthAtHalfHeight.setUnit(SecondsQuantityValue.UnitEnum.S);
-                    peakPeakWidthAtHalfHeight.setValue(row.width() * 60);
-                    peak.setPeakWidthAtHalfHeight(peakPeakWidthAtHalfHeight);
-                }
-
-                if (row.peakStart() != null){
-                    QuantityValue peakPeakStart = new QuantityValue();
-                    peakPeakStart.setUnit("s");
-                    peakPeakStart.setValue(row.peakStart() * 60);
-                    peak.setPeakStart(peakPeakStart);
-                }
-
-                if (row.peakEnd() != null){
-                    QuantityValue peakPeakEnd = new QuantityValue();
-                    peakPeakEnd.setUnit("s");
-                    peakPeakEnd.setValue(row.peakEnd() * 60);
-                    peak.setPeakEnd(peakPeakEnd);
-                }
-
-                if (row.relativeHeight() != null){
-                    PercentQuantityValue relativePeakHeight = new PercentQuantityValue();
-                    relativePeakHeight.setValue(row.relativeHeight());
-                    relativePeakHeight.setUnit(PercentQuantityValue.UnitEnum.PERCENT);
-                    peak.setRelativePeakHeight(relativePeakHeight);
-                }
-
-                if (row.relativeArea() != null){
-                    PercentQuantityValue relativePeakArea = new PercentQuantityValue();
-                    relativePeakArea.setValue(row.relativeArea());
-                    relativePeakArea.setUnit(PercentQuantityValue.UnitEnum.PERCENT);
-                    peak.setRelativePeakArea(relativePeakArea);
-                }
-
-                if (row.symmetryFactor() != null){
-                    UnitlessQuantityValue peakAsymmetryFactorMeasuredAt5Height =
-                            new UnitlessQuantityValue();
-                    peakAsymmetryFactorMeasuredAt5Height.setValue(row.symmetryFactor());
-                    peakAsymmetryFactorMeasuredAt5Height.setUnit(UnitlessQuantityValue.UnitEnum._UNITLESS_);
-                    peak.setAsymmetryFactorMeasuredAt5PercentHeight(peakAsymmetryFactorMeasuredAt5Height);
-
-                }
-            }
+            ChromatographyPeak peak = peakMapper.mapPeakFromIntegrationRow(row, signalUnits);
+            matched.ifPresent(compound -> peakMapper.identifyPeak(peak, (CompoundType) compound.jaxbCompound()));
             peaks.add(peak);
         }
 

@@ -1,8 +1,8 @@
 package fr.ifpen.allotropeconverters.gc.chemstation.mapping;
 
-import fr.ifpen.allotropeconverters.allotrope_models.ChromatographyColumnDocument;
-import fr.ifpen.allotropeconverters.allotrope_models.ChromatographyColumnDocumentChromatographyColumnLength;
-import fr.ifpen.allotropeconverters.allotrope_models.ChromatographyColumnDocumentColumnInnerDiameter;
+import fr.ifpen.allotropeconverters.allotrope_models.gc.GcChromatographyColumnDocument;
+import fr.ifpen.allotropeconverters.allotrope_models.MetersQuantityValue;
+import fr.ifpen.allotropeconverters.allotrope_models.MillimetersQuantityValue;
 
 import java.io.*;
 import java.nio.file.Files;
@@ -52,8 +52,8 @@ final class ColumnInformationMapper {
         COLUMN_PATTERN = Pattern.compile(pattern.toString(), Pattern.MULTILINE);
     }
 
-    ChromatographyColumnDocument readColumnDocumentFromFile(Path acqTxtPath) throws IOException {
-        ChromatographyColumnDocument columnDocument = new ChromatographyColumnDocument();
+    GcChromatographyColumnDocument readColumnDocumentFromFile(Path acqTxtPath) throws IOException {
+        GcChromatographyColumnDocument columnDocument = new GcChromatographyColumnDocument();
 
         if (!Files.exists(acqTxtPath)) {
             return getDefaultColumnInformation();
@@ -77,12 +77,12 @@ final class ColumnInformationMapper {
             columnDocument.setChromatographyColumnPartNumber(columnInformation.group(groupIndex++)); //Model
             columnDocument.setProductManufacturer(columnInformation.group(groupIndex++)); //Manufacturer
 
-            ChromatographyColumnDocumentColumnInnerDiameter columnInnerDiameter =
-                    new ChromatographyColumnDocumentColumnInnerDiameter();
+            MillimetersQuantityValue columnInnerDiameter =
+                    new MillimetersQuantityValue();
             double value = Double.parseDouble(columnInformation.group(groupIndex++));
             String rawUnit = columnInformation.group(groupIndex++);
-            ChromatographyColumnDocumentColumnInnerDiameter.UnitEnum unit =
-                    ChromatographyColumnDocumentColumnInnerDiameter.UnitEnum.MM;
+            MillimetersQuantityValue.UnitEnum unit =
+                    MillimetersQuantityValue.UnitEnum.MM;
 
             if (rawUnit.equals("µm")) { //Allotrope format forces mm.
                 value = value / 1000;
@@ -92,8 +92,8 @@ final class ColumnInformationMapper {
             columnInnerDiameter.setUnit(unit);
             columnDocument.setColumnInnerDiameter(columnInnerDiameter);
 
-            ChromatographyColumnDocumentChromatographyColumnLength chromatographyColumnLength =
-                    new ChromatographyColumnDocumentChromatographyColumnLength();
+            MetersQuantityValue chromatographyColumnLength =
+                    new MetersQuantityValue();
             chromatographyColumnLength.setValue(Double.parseDouble(columnInformation.group(groupIndex++)));
 
             rawUnit = columnInformation.group(groupIndex++);
@@ -101,14 +101,14 @@ final class ColumnInformationMapper {
                 throw new IOException("Unexpected unit for column length: " + rawUnit);
             }
 
-            chromatographyColumnLength.setUnit(ChromatographyColumnDocumentChromatographyColumnLength.UnitEnum.M);
+            chromatographyColumnLength.setUnit(MetersQuantityValue.UnitEnum.M);
             columnDocument.setChromatographyColumnLength(chromatographyColumnLength);
 
             columnDocument.setChromatographyColumnSerialNumber("N/A");
 
             return columnDocument;
         } catch (InputMismatchException e) {
-            return new ChromatographyColumnDocument();
+            return new GcChromatographyColumnDocument();
         }
     }
 
@@ -142,8 +142,8 @@ final class ColumnInformationMapper {
         acquisitionScanner.nextLine(); //Inventory # - Not in model
     }
 
-    ChromatographyColumnDocument getDefaultColumnInformation() {
-        ChromatographyColumnDocument columnDocument = new ChromatographyColumnDocument();
+    GcChromatographyColumnDocument getDefaultColumnInformation() {
+        GcChromatographyColumnDocument columnDocument = new GcChromatographyColumnDocument();
         columnDocument.setChromatographyColumnSerialNumber("N/A");
         return columnDocument;
     }

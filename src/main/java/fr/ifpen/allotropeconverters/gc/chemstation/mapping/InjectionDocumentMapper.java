@@ -1,7 +1,7 @@
 package fr.ifpen.allotropeconverters.gc.chemstation.mapping;
 
-import fr.ifpen.allotropeconverters.allotrope_models.InjectionDocument;
-import fr.ifpen.allotropeconverters.allotrope_models.InjectionDocumentInjectionVolumeSetting;
+import fr.ifpen.allotropeconverters.allotrope_models.gc.GcInjectionDocument;
+import fr.ifpen.allotropeconverters.allotrope_models.MicrolitersQuantityValue;
 import fr.ifpen.allotropeconverters.gc.chemstation.chfile.ChFile;
 import fr.ifpen.allotropeconverters.gc.chemstation.domain.Volume;
 import fr.ifpen.allotropeconverters.gc.chemstation.infra.ResultXmlReader;
@@ -36,25 +36,25 @@ public class InjectionDocumentMapper {
         this.dateTimeFormatters = defaultDateTimeFormatters;
     }
 
-    public InjectionDocument toInjectionDocument(ResultXmlReader.ResultData resultData) {
-        InjectionDocument injection = new InjectionDocument();
+    public GcInjectionDocument toInjectionDocument(ResultXmlReader.ResultData resultData) {
+        GcInjectionDocument injection = new GcInjectionDocument();
 
         injection.setInjectionIdentifier(resultData.injectionIdentifier());
         injection.setInjectionTime(resultData.injectionDateTime());
 
-        InjectionDocumentInjectionVolumeSetting volumeSetting = new InjectionDocumentInjectionVolumeSetting();
-        volumeSetting.setUnit(InjectionDocumentInjectionVolumeSetting.UnitEnum.Micro_L);
+        MicrolitersQuantityValue volumeSetting = new MicrolitersQuantityValue();
+        volumeSetting.setUnit(MicrolitersQuantityValue.UnitEnum.Micro_L);
         volumeSetting.setValue(Volume.fromText(resultData.injectionVolumeText()).microliters());
 
         injection.setInjectionVolumeSetting(volumeSetting);
         return injection;
     }
 
-    public InjectionDocument toInjectionDocument(ChFile chFile){
-        InjectionDocument injectionDocument = new InjectionDocument();
-        InjectionDocumentInjectionVolumeSetting injectionVolumeSetting = new InjectionDocumentInjectionVolumeSetting();
+    public GcInjectionDocument toInjectionDocument(ChFile chFile){
+        GcInjectionDocument injectionDocument = new GcInjectionDocument();
+        MicrolitersQuantityValue injectionVolumeSetting = new MicrolitersQuantityValue();
         injectionVolumeSetting.setValue(Double.NaN);
-        injectionVolumeSetting.setUnit(InjectionDocumentInjectionVolumeSetting.UnitEnum.Micro_L);
+        injectionVolumeSetting.setUnit(MicrolitersQuantityValue.UnitEnum.Micro_L);
         injectionDocument.setInjectionVolumeSetting(injectionVolumeSetting);
         injectionDocument.setInjectionIdentifier("");
 

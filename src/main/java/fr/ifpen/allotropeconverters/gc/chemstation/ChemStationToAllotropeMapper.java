@@ -1,6 +1,6 @@
 package fr.ifpen.allotropeconverters.gc.chemstation;
 
-import fr.ifpen.allotropeconverters.allotrope_models.*;
+import fr.ifpen.allotropeconverters.allotrope_models.gc.*;
 import fr.ifpen.allotropeconverters.gc.chemstation.chfile.ChFile;
 import fr.ifpen.allotropeconverters.gc.chemstation.domain.ChannelKey;
 import fr.ifpen.allotropeconverters.gc.chemstation.domain.CompoundPeak;
@@ -50,25 +50,25 @@ public class ChemStationToAllotropeMapper {
         Map<String, Map<Double, CompoundPeak>> compoundIndex =
                 peakAssociationService.indexCompoundsBySignalAndRt(resultData.compounds());
 
-        DeviceSystemDocument deviceSystem = deviceSystemDocumentMapper.toDeviceSystemDocument(resultData);
+        GcDeviceSystemDocument deviceSystem = deviceSystemDocumentMapper.toDeviceSystemDocument(resultData);
 
         GasChromatographyDocument gc = new GasChromatographyDocument();
         gc.setAnalyst(nonBlank(resultData.analystFromXml()));
         gc.setSubmitter(gc.getAnalyst());
         gc.setDeviceMethodIdentifier(nonBlank(resultData.methodFromXml()));
 
-        List<MeasurementDocument> measurementDocuments = new ArrayList<>();
+        List<GcMeasurementDocument> measurementDocuments = new ArrayList<>();
         for (var signal : resultData.signals()) {
             ChFile chFile = chFilesByChannel.get(signal.channelKey());
             if (chFile == null) continue;
 
-            MeasurementDocument measurement = measurementDocumentMapper.toMeasurementDocumentForSignal(
+            GcMeasurementDocument measurement = measurementDocumentMapper.toMeasurementDocumentForSignal(
                     signal, resultData ,chFile, compoundIndex, folderPath.resolve(acqTxtFilename));
 
             measurementDocuments.add(measurement);
         }
 
-        MeasurementAggregateDocument measurementAggregate = new MeasurementAggregateDocument();
+        GcMeasurementAggregateDocument measurementAggregate = new GcMeasurementAggregateDocument();
         measurementAggregate.setMeasurementDocument(measurementDocuments);
         gc.setMeasurementAggregateDocument(measurementAggregate);
 
@@ -89,14 +89,14 @@ public class ChemStationToAllotropeMapper {
         gasChromatographyDocument.setSubmitter(chFile.getOperator());
         gasChromatographyDocument.setDeviceMethodIdentifier(chFile.getMethod());
 
-        MeasurementDocument measurementDocument = measurementDocumentMapper.createMeasurementDocument(chFile);
+        GcMeasurementDocument measurementDocument = measurementDocumentMapper.createMeasurementDocument(chFile);
 
-        MeasurementAggregateDocument measurementAggregateDocument = new MeasurementAggregateDocument();
+        GcMeasurementAggregateDocument measurementAggregateDocument = new GcMeasurementAggregateDocument();
         measurementAggregateDocument.setMeasurementDocument(List.of(measurementDocument));
 
         gasChromatographyDocument.setMeasurementAggregateDocument(measurementAggregateDocument);
 
-        DeviceSystemDocument deviceSystemDocument =
+        GcDeviceSystemDocument deviceSystemDocument =
                 deviceSystemDocumentMapper.getDefaultDeviceSystemDocument();
 
         GasChromatographyAggregateDocument gasChromatographyAggregateDocument = new GasChromatographyAggregateDocument();

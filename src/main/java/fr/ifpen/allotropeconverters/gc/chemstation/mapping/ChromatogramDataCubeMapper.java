@@ -22,8 +22,8 @@ class ChromatogramDataCubeMapper {
     ChromatogramDataCube readChromatogramDataCube(ChFile chFile) {
         ChromatogramDataCube chromatogramDataCube = new ChromatogramDataCube();
         chromatogramDataCube.setLabel(chFile.getDetector());
-        chromatogramDataCube.setDatacubeStructure(getCubeStructure(chFile.getDetector()));
-        chromatogramDataCube.setDatacubeData(createAllotropeDataFromChFile(chFile));
+        chromatogramDataCube.setCubeStructure(getCubeStructure(chFile.getDetector()));
+        chromatogramDataCube.setData(createAllotropeDataFromChFile(chFile));
 
         return chromatogramDataCube;
     }
@@ -34,8 +34,10 @@ class ChromatogramDataCubeMapper {
         ChromatogramDimension firstDimension = new ChromatogramDimension();
         firstDimension.setConcept(ChromatogramDimension.ConceptEnum.RETENTION_TIME);
         firstDimension.setUnit(ChromatogramDimension.UnitEnum.S);
+        firstDimension.setAtComponentDatatype(ChromatogramDimension.AtComponentDatatypeEnum.DOUBLE);
 
         ChromatogramMeasure firstMeasure = new ChromatogramMeasure();
+        firstMeasure.setAtComponentDatatype(ChromatogramMeasure.AtComponentDatatypeEnum.DOUBLE);
         if (detector.startsWith("FID")) {
             firstMeasure.setConcept("electric current");
             firstMeasure.setUnit("pA");
@@ -53,9 +55,9 @@ class ChromatogramDataCubeMapper {
         return cubeStructure;
     }
 
-    private DatacubeData createAllotropeDataFromChFile(ChFile chFile) {
+    private ChromatogramData createAllotropeDataFromChFile(ChFile chFile) {
         Double[] xValues = MathUtils.interpolate(chFile.getStartTime(), chFile.getEndTime(), chFile.getValues().size());
-        DatacubeData datacubeData = new DatacubeData();
+        ChromatogramData datacubeData = new ChromatogramData();
         datacubeData.setDimensions(List.of(Arrays.asList(xValues)));
         datacubeData.setMeasures(List.of(chFile.getValues()));
         return datacubeData;

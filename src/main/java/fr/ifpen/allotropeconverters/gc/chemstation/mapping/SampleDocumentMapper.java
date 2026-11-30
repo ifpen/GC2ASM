@@ -1,6 +1,6 @@
 package fr.ifpen.allotropeconverters.gc.chemstation.mapping;
 
-import fr.ifpen.allotropeconverters.allotrope_models.SampleDocument;
+import fr.ifpen.allotropeconverters.allotrope_models.gc.GcSampleDocument;
 import fr.ifpen.allotropeconverters.gc.chemstation.chfile.ChFile;
 import fr.ifpen.allotropeconverters.gc.chemstation.infra.ResultXmlReader;
 
@@ -11,8 +11,8 @@ public class SampleDocumentMapper {
      * @param resultData  données XML (Result.xml)
      * @param sampleNameFromCh nom d’échantillon lu du .ch (priorisé si non vide)
      */
-    public SampleDocument toSampleDocument(ResultXmlReader.ResultData resultData, String sampleNameFromCh) {
-        SampleDocument sample = new SampleDocument();
+    public GcSampleDocument toSampleDocument(ResultXmlReader.ResultData resultData, String sampleNameFromCh) {
+        GcSampleDocument sample = new GcSampleDocument();
 
         String sampleId = (sampleNameFromCh != null && !sampleNameFromCh.isBlank())
                 ? sampleNameFromCh
@@ -25,8 +25,8 @@ public class SampleDocumentMapper {
         return sample;
     }
 
-    public SampleDocument toSampleDocument(ChFile chFile){
-        SampleDocument sampleDocument = new SampleDocument();
+    public GcSampleDocument toSampleDocument(ChFile chFile){
+        GcSampleDocument sampleDocument = new GcSampleDocument();
         sampleDocument.setSampleIdentifier(chFile.getSampleName());
         sampleDocument.setWrittenName(chFile.getSampleName());
 

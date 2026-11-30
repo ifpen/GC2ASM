@@ -1,8 +1,8 @@
 package fr.ifpen.allotropeconverters.gc.chemstation.mapping;
 
-import fr.ifpen.allotropeconverters.allotrope_models.ChromatographyColumnDocument;
-import fr.ifpen.allotropeconverters.allotrope_models.ChromatographyColumnDocumentChromatographyColumnLength;
-import fr.ifpen.allotropeconverters.allotrope_models.ChromatographyColumnDocumentColumnInnerDiameter;
+import fr.ifpen.allotropeconverters.allotrope_models.gc.GcChromatographyColumnDocument;
+import fr.ifpen.allotropeconverters.allotrope_models.MetersQuantityValue;
+import fr.ifpen.allotropeconverters.allotrope_models.MillimetersQuantityValue;
 import fr.ifpen.allotropeconverters.gc.TestConstants;
 
 import org.junit.jupiter.api.Test;
@@ -17,19 +17,19 @@ class ColumnInformationMapperTests {
     private static void readAndAssertColumnInformation(Path acqTxtFile) throws IOException {
         ColumnInformationMapper columnInformationMapper = new ColumnInformationMapper();
 
-        ChromatographyColumnDocument chromatographyColumnDocument =
+        GcChromatographyColumnDocument chromatographyColumnDocument =
                 columnInformationMapper.readColumnDocumentFromFile(acqTxtFile);
 
         assertThat(chromatographyColumnDocument.getChromatographyColumnPartNumber()).isEqualTo("19091S-001");
         assertThat(chromatographyColumnDocument.getProductManufacturer()).isEqualTo("Agilent");
 
-        ChromatographyColumnDocumentColumnInnerDiameter columnInnerDiameter =
+        MillimetersQuantityValue columnInnerDiameter =
                 chromatographyColumnDocument.getColumnInnerDiameter();
         assertThat(columnInnerDiameter).isNotNull();
         assertThat(columnInnerDiameter.getValue()).isEqualTo(0.2);
         assertThat(columnInnerDiameter.getUnit().toString()).hasToString("mm");
 
-        ChromatographyColumnDocumentChromatographyColumnLength chromatographyColumnLength = chromatographyColumnDocument.getChromatographyColumnLength();
+        MetersQuantityValue chromatographyColumnLength = chromatographyColumnDocument.getChromatographyColumnLength();
         assertThat(chromatographyColumnLength).isNotNull();
         assertThat(chromatographyColumnLength.getValue()).isEqualTo(50);
         assertThat(chromatographyColumnLength.getUnit().toString()).hasToString("m");

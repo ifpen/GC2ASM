@@ -1,6 +1,7 @@
 package fr.ifpen.allotropeconverters.gc.chemstation.mapping;
 
 import fr.ifpen.allotropeconverters.allotrope_models.*;
+import fr.ifpen.allotropeconverters.allotrope_models.gc.*;
 import fr.ifpen.allotropeconverters.gc.chemstation.infra.CompoundType;
 import fr.ifpen.allotropeconverters.gc.chemstation.chfile.ChFile;
 import fr.ifpen.allotropeconverters.gc.chemstation.domain.CompoundPeak;
@@ -16,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Mappe un MeasurementDocument pour un Signal :
+ * Mappe un GcMeasurementDocument pour un Signal :
  * - type de détection (detector brut),
  * - chromatogramme (cube),
  * - colonne (depuis acq.txt),
@@ -39,103 +40,103 @@ public class MeasurementDocumentMapper {
         this.peakAssociationService = peakAssociationService;
     }
 
-    public MeasurementDocument toMeasurementDocumentForSignal(ResultXmlReader.SignalRecord signal,
+    public GcMeasurementDocument toMeasurementDocumentForSignal(ResultXmlReader.SignalRecord signal,
                                                               ResultXmlReader.ResultData resultData,
                                                               ChFile chFile,
                                                               Map<String, Map<Double, CompoundPeak>> compoundIndex,
                                                               Path acqTxtPath) throws IOException {
 
-        MeasurementDocument measurement = createMeasurementDocument(chFile);
+        GcMeasurementDocument measurement = createMeasurementDocument(chFile);
 
         measurement.setDetectionType(signal.detectorRaw());
 
         measurement.setChromatogramDataCube(dataCubeMapper.readChromatogramDataCube(chFile));
         measurement.setMeasurementIdentifier("");
 
-        ChromatographyColumnDocument column = columnInformationMapper.readColumnDocumentFromFile(acqTxtPath);
+        GcChromatographyColumnDocument column = columnInformationMapper.readColumnDocumentFromFile(acqTxtPath);
         measurement.setChromatographyColumnDocument(column);
 
-        SampleDocument sample = sampleDocumentMapper.toSampleDocument(resultData, chFile.getSampleName());
+        GcSampleDocument sample = sampleDocumentMapper.toSampleDocument(resultData, chFile.getSampleName());
         measurement.setSampleDocument(sample);
 
 
-        InjectionDocument injection = injectionDocumentMapper.toInjectionDocument(resultData);
+        GcInjectionDocument injection = injectionDocumentMapper.toInjectionDocument(resultData);
         measurement.setInjectionDocument(injection);
 
 
         measurement.setDeviceControlAggregateDocument(
                 deviceControlAggregateDocumentMapper.toDeviceControlAggregateDocument(signal));
 
-        List<Peak> peaks = new ArrayList<>();
+        List<ChromatographyPeak> peaks = new ArrayList<>();
         String signalDescUpper = signal.signalDescription().trim().toUpperCase();
 
         for (IntegrationRow row : signal.integrationRows()) {
             var matched = peakAssociationService.findCompoundFor(compoundIndex, signalDescUpper, row.retentionTimeMinutes());
-            Peak peak;
+            ChromatographyPeak peak;
             if (matched.isPresent()) {
                 peak = peakMapper.mapPeakFromCompound((CompoundType) matched.orElseThrow().jaxbCompound());
             } else {
-                peak = new Peak();
+                peak = new ChromatographyPeak();
 
                 if (row.retentionTimeMinutes() != null) {
-                    PeakRetentionTime peakRetentionTime = new PeakRetentionTime();
-                    peakRetentionTime.setUnit(PeakRetentionTime.UnitEnum.S);
+                    SecondsQuantityValue peakRetentionTime = new SecondsQuantityValue();
+                    peakRetentionTime.setUnit(SecondsQuantityValue.UnitEnum.S);
                     peakRetentionTime.setValue(row.retentionTimeMinutes() * 60);
                     peak.setRetentionTime(peakRetentionTime);
                 }
                 if (row.area() != null){
-                    PeakPeakArea peakPeakArea = new PeakPeakArea();
+                    QuantityValue peakPeakArea = new QuantityValue();
                     peakPeakArea.setUnit("pA.S");
                     peakPeakArea.setValue(row.area() * 60);
                     peak.setPeakArea(peakPeakArea);
                 }
                 if (row.height() != null) {
-                    PeakPeakHeight peakPeakHeight = new PeakPeakHeight();
+                    QuantityValue peakPeakHeight = new QuantityValue();
                     peakPeakHeight.setUnit("pA");
                     peakPeakHeight.setValue(row.height());
                     peak.setPeakHeight(peakPeakHeight);
                 }
 
                 if (row.width() != null){
-                    PeakPeakWidthAtHalfHeight peakPeakWidthAtHalfHeight = new PeakPeakWidthAtHalfHeight();
-                    peakPeakWidthAtHalfHeight.setUnit(PeakPeakWidthAtHalfHeight.UnitEnum.S);
+                    SecondsQuantityValue peakPeakWidthAtHalfHeight = new SecondsQuantityValue();
+                    peakPeakWidthAtHalfHeight.setUnit(SecondsQuantityValue.UnitEnum.S);
                     peakPeakWidthAtHalfHeight.setValue(row.width() * 60);
                     peak.setPeakWidthAtHalfHeight(peakPeakWidthAtHalfHeight);
                 }
 
                 if (row.peakStart() != null){
-                    PeakPeakStart peakPeakStart = new PeakPeakStart();
-                    peakPeakStart.setUnit(PeakPeakStart.UnitEnum.S);
+                    QuantityValue peakPeakStart = new QuantityValue();
+                    peakPeakStart.setUnit("s");
                     peakPeakStart.setValue(row.peakStart() * 60);
                     peak.setPeakStart(peakPeakStart);
                 }
 
                 if (row.peakEnd() != null){
-                    PeakPeakEnd peakPeakEnd = new PeakPeakEnd();
-                    peakPeakEnd.setUnit(PeakPeakEnd.UnitEnum.S);
+                    QuantityValue peakPeakEnd = new QuantityValue();
+                    peakPeakEnd.setUnit("s");
                     peakPeakEnd.setValue(row.peakEnd() * 60);
                     peak.setPeakEnd(peakPeakEnd);
                 }
 
                 if (row.relativeHeight() != null){
-                    PeakRelativePeakHeight relativePeakHeight = new PeakRelativePeakHeight();
+                    PercentQuantityValue relativePeakHeight = new PercentQuantityValue();
                     relativePeakHeight.setValue(row.relativeHeight());
-                    relativePeakHeight.setUnit(PeakRelativePeakHeight.UnitEnum.PERCENT);
+                    relativePeakHeight.setUnit(PercentQuantityValue.UnitEnum.PERCENT);
                     peak.setRelativePeakHeight(relativePeakHeight);
                 }
 
                 if (row.relativeArea() != null){
-                    PeakRelativePeakArea relativePeakArea = new PeakRelativePeakArea();
+                    PercentQuantityValue relativePeakArea = new PercentQuantityValue();
                     relativePeakArea.setValue(row.relativeArea());
-                    relativePeakArea.setUnit(PeakRelativePeakArea.UnitEnum.PERCENT);
+                    relativePeakArea.setUnit(PercentQuantityValue.UnitEnum.PERCENT);
                     peak.setRelativePeakArea(relativePeakArea);
                 }
 
                 if (row.symmetryFactor() != null){
-                    PeakAsymmetryFactorMeasuredAt5Height peakAsymmetryFactorMeasuredAt5Height =
-                            new PeakAsymmetryFactorMeasuredAt5Height();
+                    UnitlessQuantityValue peakAsymmetryFactorMeasuredAt5Height =
+                            new UnitlessQuantityValue();
                     peakAsymmetryFactorMeasuredAt5Height.setValue(row.symmetryFactor());
-                    peakAsymmetryFactorMeasuredAt5Height.setUnit(PeakAsymmetryFactorMeasuredAt5Height.UnitEnum._UNITLESS_);
+                    peakAsymmetryFactorMeasuredAt5Height.setUnit(UnitlessQuantityValue.UnitEnum._UNITLESS_);
                     peak.setAsymmetryFactorMeasuredAt5PercentHeight(peakAsymmetryFactorMeasuredAt5Height);
 
                 }
@@ -143,40 +144,40 @@ public class MeasurementDocumentMapper {
             peaks.add(peak);
         }
 
-        ProcessedDataDocument processed = new ProcessedDataDocument();
-        PeakList peakList = new PeakList();
+        ChromatographyProcessedDataDocument processed = new ChromatographyProcessedDataDocument();
+        ChromatographyPeakList peakList = new ChromatographyPeakList();
         peakList.setPeak(peaks);
         processed.setPeakList(peakList);
 
-        ProcessedDataAggregateDocument processedAggregate = new ProcessedDataAggregateDocument();
+        ChromatographyProcessedDataAggregateDocument processedAggregate = new ChromatographyProcessedDataAggregateDocument();
         processedAggregate.setProcessedDataDocument(List.of(processed));
         measurement.setProcessedDataAggregateDocument(processedAggregate);
 
         return measurement;
     }
 
-    public MeasurementDocument createMeasurementDocument(ChFile chFile){
-        MeasurementDocument measurementDocument = new MeasurementDocument();
+    public GcMeasurementDocument createMeasurementDocument(ChFile chFile){
+        GcMeasurementDocument measurementDocument = new GcMeasurementDocument();
 
         measurementDocument.setChromatogramDataCube(dataCubeMapper.readChromatogramDataCube(chFile));
         measurementDocument.setMeasurementIdentifier("");
 
-        ChromatographyColumnDocument column = columnInformationMapper.getDefaultColumnInformation();
+        GcChromatographyColumnDocument column = columnInformationMapper.getDefaultColumnInformation();
         measurementDocument.setChromatographyColumnDocument(column);
 
-        InjectionDocument injectionDocument = injectionDocumentMapper.toInjectionDocument(chFile);
+        GcInjectionDocument injectionDocument = injectionDocumentMapper.toInjectionDocument(chFile);
         measurementDocument.setInjectionDocument(injectionDocument);
 
-        SampleDocument sampleDocument = sampleDocumentMapper.toSampleDocument(chFile);
+        GcSampleDocument sampleDocument = sampleDocumentMapper.toSampleDocument(chFile);
         measurementDocument.setSampleDocument(sampleDocument);
 
-        PeakList peakList = new PeakList();
+        ChromatographyPeakList peakList = new ChromatographyPeakList();
         peakList.setPeak(Collections.emptyList());
 
-        ProcessedDataDocument processedDataDocument = new ProcessedDataDocument();
+        ChromatographyProcessedDataDocument processedDataDocument = new ChromatographyProcessedDataDocument();
         processedDataDocument.setPeakList(peakList);
 
-        ProcessedDataAggregateDocument processedDataAggregateDocument = new ProcessedDataAggregateDocument();
+        ChromatographyProcessedDataAggregateDocument processedDataAggregateDocument = new ChromatographyProcessedDataAggregateDocument();
         processedDataAggregateDocument.setProcessedDataDocument(List.of(processedDataDocument));
 
         measurementDocument.setProcessedDataAggregateDocument(processedDataAggregateDocument);

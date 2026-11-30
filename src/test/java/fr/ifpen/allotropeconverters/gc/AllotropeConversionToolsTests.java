@@ -1,11 +1,11 @@
 package fr.ifpen.allotropeconverters.gc;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.networknt.schema.JsonSchema;
-import com.networknt.schema.JsonSchemaFactory;
-import com.networknt.schema.SpecVersion;
-import com.networknt.schema.ValidationMessage;
-import fr.ifpen.allotropeconverters.allotrope_models.GasChromatographySimpleModel;
+import com.networknt.schema.InputFormat;
+import com.networknt.schema.Schema;
+import com.networknt.schema.SchemaRegistry;
+import com.networknt.schema.SpecificationVersion;
+import fr.ifpen.allotropeconverters.allotrope_models.gc.GasChromatographySimpleModel;
 import fr.ifpen.allotropeconverters.gc.chemstation.ChemStationToAllotropeMapper;
 import fr.ifpen.allotropeconverters.gc.chemstation.ChemStationToAllotropeMapperBuilder;
 import jakarta.xml.bind.JAXBException;
@@ -14,11 +14,10 @@ import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Set;
+import java.util.List;
 
 class AllotropeConversionToolsTests {
 
@@ -28,15 +27,14 @@ class AllotropeConversionToolsTests {
         ObjectNode node = allotropeConversionTools.convertFolderToAllotropeTree(folderPath);
         Assertions.assertThat(node).isNotNull();
 
-        JsonSchema referenceSchema = getJsonSchemaFromClasspath();
-        Set<ValidationMessage> errors = referenceSchema.validate(node);
+        Schema referenceSchema = getJsonSchemaFromClasspath();
+        List<com.networknt.schema.Error> errors = referenceSchema.validate(node.toString(), InputFormat.JSON);
         Assertions.assertThat(errors).isEmpty();
     }
 
-    private static JsonSchema getJsonSchemaFromClasspath() throws IOException {
-        JsonSchemaFactory factory = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V201909);
-        InputStream schemaStream = Files.newInputStream(TestConstants.RESOURCE_SCHEMA_FILE);
-        return factory.getSchema(schemaStream);
+    private static Schema getJsonSchemaFromClasspath() throws IOException {
+        SchemaRegistry registry = SchemaRegistry.withDefaultDialect(SpecificationVersion.DRAFT_2020_12);
+        return registry.getSchema(Files.readString(TestConstants.RESOURCE_SCHEMA_FILE), InputFormat.JSON);
     }
 
     @Test

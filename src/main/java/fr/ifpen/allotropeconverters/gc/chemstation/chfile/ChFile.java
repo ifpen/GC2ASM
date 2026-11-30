@@ -96,6 +96,15 @@ public abstract class ChFile {
         return detector;
     }
 
+    /**
+     * Names the detector when the header doesn't (some v181 files leave it empty).
+     */
+    void nameDetectorIfMissing(String name) {
+        if (detector == null || detector.isBlank()) {
+            detector = name;
+        }
+    }
+
     public String getOperator() {
         return operator;
     }

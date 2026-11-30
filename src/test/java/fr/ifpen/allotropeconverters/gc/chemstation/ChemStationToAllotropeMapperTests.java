@@ -1,6 +1,7 @@
 package fr.ifpen.allotropeconverters.gc.chemstation;
 
 import fr.ifpen.allotropeconverters.allotrope_models.*;
+import fr.ifpen.allotropeconverters.allotrope_models.gc.*;
 import fr.ifpen.allotropeconverters.gc.TestConstants;
 
 import org.assertj.core.api.Assertions;
@@ -25,7 +26,7 @@ class ChemStationToAllotropeMapperTests {
         GasChromatographyDocument gasChromatographyDocument = gasChromatographyDocumentList.get(0);
         Assertions.assertThat(gasChromatographyDocument.getSubmitter()).isEqualTo("SYSTEM");
 
-        MeasurementDocument measurementDocument =
+        GcMeasurementDocument measurementDocument =
                 gasChromatographyDocument.getMeasurementAggregateDocument().getMeasurementDocument().get(0);
 
         if (additionalAssertions) {
@@ -33,7 +34,7 @@ class ChemStationToAllotropeMapperTests {
                     .isEqualTo("Agilent");
         }
 
-        SampleDocument sampleDocument = measurementDocument.getSampleDocument();
+        GcSampleDocument sampleDocument = measurementDocument.getSampleDocument();
         Assertions.assertThat(sampleDocument.getSampleIdentifier()).isEqualTo("22-00465-1");
 
         if (additionalAssertions) {
@@ -42,7 +43,7 @@ class ChemStationToAllotropeMapperTests {
                             "22-00465-1 - E2046501 - DET : 401 - -FORD (TAE 9891)-HUILE -  - delai Lims : 11/02/2022 -Jean Fritz FORTUNE - VQC28002");
         }
 
-        InjectionDocument injectionDocument = measurementDocument.getInjectionDocument();
+        GcInjectionDocument injectionDocument = measurementDocument.getInjectionDocument();
         Assertions.assertThat(injectionDocument.getInjectionTime().toInstant()).isEqualTo(Instant.parse("2022-05-12T09:24:28Z")); // 12-May-22, 11:24:28
 
         if (additionalAssertions) {
@@ -54,11 +55,11 @@ class ChemStationToAllotropeMapperTests {
 
         Assertions.assertThat(gasChromatographyDocument.getDeviceMethodIdentifier()).isEqualTo("DET401.M");
 
-        List<MeasurementDocument> measurementDocumentList =
+        List<GcMeasurementDocument> measurementDocumentList =
                 gasChromatographyDocument.getMeasurementAggregateDocument().getMeasurementDocument();
         Assertions.assertThat(measurementDocumentList).hasSize(1);
 
-        DatacubeData data = measurementDocument.getChromatogramDataCube().getDatacubeData();
+        ChromatogramData data = measurementDocument.getChromatogramDataCube().getData();
         Assertions.assertThat(data).isNotNull();
 
         List<List<Double>> dimensions = data.getDimensions();
@@ -69,11 +70,11 @@ class ChemStationToAllotropeMapperTests {
         Assertions.assertThat(measures).hasSize(1);
         Assertions.assertThat(measures.get(0)).hasSize(71840);
 
-        ProcessedDataAggregateDocument processedDataAggregateDocument = measurementDocument.getProcessedDataAggregateDocument();
+        ChromatographyProcessedDataAggregateDocument processedDataAggregateDocument = measurementDocument.getProcessedDataAggregateDocument();
         Assertions.assertThat(processedDataAggregateDocument).isNotNull();
-        List<ProcessedDataDocument> processedDataDocumentList = processedDataAggregateDocument.getProcessedDataDocument();
+        List<ChromatographyProcessedDataDocument> processedDataDocumentList = processedDataAggregateDocument.getProcessedDataDocument();
         Assertions.assertThat(processedDataDocumentList).isNotEmpty();
-        PeakList peakList = processedDataDocumentList.get(0).getPeakList();
+        ChromatographyPeakList peakList = processedDataDocumentList.get(0).getPeakList();
 
         if (additionalAssertions) {
             Assertions.assertThat(peakList.getPeak()).hasSize(24);
@@ -100,7 +101,7 @@ class ChemStationToAllotropeMapperTests {
         GasChromatographyDocument gasChromatographyDocument = gasChromatographyDocumentList.get(0);
         Assertions.assertThat(gasChromatographyDocument.getSubmitter()).isEqualTo("SYSTEM");
 
-        MeasurementDocument measurementDocument =
+        GcMeasurementDocument measurementDocument =
                 gasChromatographyDocument.getMeasurementAggregateDocument().getMeasurementDocument().get(0);
 
         if (additionalAssertions) {
@@ -108,7 +109,7 @@ class ChemStationToAllotropeMapperTests {
                     .isEqualTo("");
         }
 
-        SampleDocument sampleDocument = measurementDocument.getSampleDocument();
+        GcSampleDocument sampleDocument = measurementDocument.getSampleDocument();
         Assertions.assertThat(sampleDocument.getSampleIdentifier()).isEqualTo("140+H");
 
         if (additionalAssertions) {
@@ -117,7 +118,7 @@ class ChemStationToAllotropeMapperTests {
                             "140+ hydrogene");
         }
 
-        InjectionDocument injectionDocument = measurementDocument.getInjectionDocument();
+        GcInjectionDocument injectionDocument = measurementDocument.getInjectionDocument();
         Assertions.assertThat(injectionDocument.getInjectionTime().toInstant()).isEqualTo(Instant.parse("2022-08-23T10:48:20Z")); // 12-May-22, 11:24:28
 
         if (additionalAssertions) {
@@ -129,11 +130,11 @@ class ChemStationToAllotropeMapperTests {
 
         Assertions.assertThat(gasChromatographyDocument.getDeviceMethodIdentifier()).isEqualTo("DET3300.M");
 
-        List<MeasurementDocument> measurementDocumentList =
+        List<GcMeasurementDocument> measurementDocumentList =
                 gasChromatographyDocument.getMeasurementAggregateDocument().getMeasurementDocument();
         Assertions.assertThat(measurementDocumentList).hasSize(1);
 
-        DatacubeData data = measurementDocument.getChromatogramDataCube().getDatacubeData();
+        ChromatogramData data = measurementDocument.getChromatogramDataCube().getData();
         Assertions.assertThat(data).isNotNull();
 
         List<List<Double>> dimensions = data.getDimensions();
@@ -148,15 +149,15 @@ class ChemStationToAllotropeMapperTests {
         Assertions.assertThat(measureValues).hasSize(5914);
         Assertions.assertThat(measureValues.get(0)).isCloseTo(2.1010416666666667, Percentage.withPercentage(0.001));
 
-        ProcessedDataAggregateDocument processedDataAggregateDocument = measurementDocument.getProcessedDataAggregateDocument();
+        ChromatographyProcessedDataAggregateDocument processedDataAggregateDocument = measurementDocument.getProcessedDataAggregateDocument();
         Assertions.assertThat(processedDataAggregateDocument).isNotNull();
-        List<ProcessedDataDocument> processedDataDocumentList = processedDataAggregateDocument.getProcessedDataDocument();
+        List<ChromatographyProcessedDataDocument> processedDataDocumentList = processedDataAggregateDocument.getProcessedDataDocument();
         Assertions.assertThat(processedDataDocumentList).isNotEmpty();
-        PeakList peakList = processedDataDocumentList.get(0).getPeakList();
+        ChromatographyPeakList peakList = processedDataDocumentList.get(0).getPeakList();
 
         if (additionalAssertions) {
             Assertions.assertThat(peakList.getPeak()).hasSize(36);
-            Peak firstPeak = peakList.getPeak().get(0);
+            ChromatographyPeak firstPeak = peakList.getPeak().get(0);
             Assertions.assertThat(firstPeak.getRetentionTime().getValue()).isEqualTo(10.05222);
             Assertions.assertThat(firstPeak.getWrittenName()).isEqualTo("Compound 0");
         } else {

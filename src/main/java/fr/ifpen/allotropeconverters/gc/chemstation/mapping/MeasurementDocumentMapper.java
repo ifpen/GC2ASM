@@ -12,7 +12,6 @@ import fr.ifpen.allotropeconverters.gc.chemstation.service.PeakAssociationServic
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -106,7 +105,7 @@ public class MeasurementDocumentMapper {
         measurementDocument.setSampleDocument(sampleDocument);
 
         ChromatographyPeakList peakList = new ChromatographyPeakList();
-        peakList.setPeak(Collections.emptyList());
+        peakList.setPeak(List.of());
 
         ChromatographyProcessedDataDocument processedDataDocument = new ChromatographyProcessedDataDocument();
         processedDataDocument.setPeakList(peakList);

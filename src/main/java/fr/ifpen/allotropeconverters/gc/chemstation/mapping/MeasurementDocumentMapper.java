@@ -46,12 +46,9 @@ public class MeasurementDocumentMapper {
                                                               Map<String, Map<Double, CompoundPeak>> compoundIndex,
                                                               Path acqTxtPath) throws IOException {
 
-        GcMeasurementDocument measurement = createMeasurementDocument(chFile);
+        GcMeasurementDocument measurement = newMeasurementDocumentFor(chFile);
 
         measurement.setDetectionType(signal.detectorRaw());
-
-        measurement.setChromatogramDataCube(dataCubeMapper.readChromatogramDataCube(chFile));
-        measurement.setMeasurementIdentifier("");
 
         GcChromatographyColumnDocument column = columnInformationMapper.readColumnDocumentFromFile(acqTxtPath);
         measurement.setChromatographyColumnDocument(column);
@@ -91,10 +88,7 @@ public class MeasurementDocumentMapper {
     }
 
     public GcMeasurementDocument createMeasurementDocument(ChFile chFile){
-        GcMeasurementDocument measurementDocument = new GcMeasurementDocument();
-
-        measurementDocument.setChromatogramDataCube(dataCubeMapper.readChromatogramDataCube(chFile));
-        measurementDocument.setMeasurementIdentifier("");
+        GcMeasurementDocument measurementDocument = newMeasurementDocumentFor(chFile);
 
         GcChromatographyColumnDocument column = columnInformationMapper.getDefaultColumnInformation();
         measurementDocument.setChromatographyColumnDocument(column);
@@ -118,5 +112,13 @@ public class MeasurementDocumentMapper {
 
         return measurementDocument;
 
+    }
+
+    /** The parts both paths take from the .ch file: the chromatogram and the (empty) measurement identifier. */
+    private GcMeasurementDocument newMeasurementDocumentFor(ChFile chFile) {
+        GcMeasurementDocument measurementDocument = new GcMeasurementDocument();
+        measurementDocument.setChromatogramDataCube(dataCubeMapper.readChromatogramDataCube(chFile));
+        measurementDocument.setMeasurementIdentifier("");
+        return measurementDocument;
     }
 }

@@ -2,6 +2,7 @@ package fr.ifpen.allotropeconverters.gc.chemstation.mapping;
 
 import fr.ifpen.allotropeconverters.allotrope_models.*;
 import fr.ifpen.allotropeconverters.gc.chemstation.domain.IntegrationRow;
+import fr.ifpen.allotropeconverters.gc.chemstation.domain.SignalUnit;
 import fr.ifpen.allotropeconverters.gc.chemstation.infra.CompoundType;
 
 /**
@@ -13,9 +14,28 @@ public class PeakMapper {
     PeakMapper() {}
 
     /**
-     * @param signalUnits the units of the signal the row was integrated on
+     * The Signal unit of the peaks integrated on a signal, from Result.xml {@code <XUnits>} and {@code <YUnits>}.
+     * Peaks are only read timed in minutes, and in the Signal unit of their chromatogram: otherwise their heights and
+     * areas would not be on the same basis as the chromatogram they were integrated on.
+     *
+     * @param chromatogramUnit the Signal unit the signal file reports for the same signal
      */
-    ChromatographyPeak mapPeakFromIntegrationRow(IntegrationRow row, SignalUnits signalUnits) {
+    static SignalUnit signalUnitOf(String xUnits, String yUnits, SignalUnit chromatogramUnit) {
+        if (xUnits == null || !xUnits.trim().equals("min")) {
+            throw new IllegalArgumentException("Unsupported signal time unit: " + xUnits + " (expected min)");
+        }
+        SignalUnit peakUnit = SignalUnit.parse(yUnits);
+        if (!peakUnit.equals(chromatogramUnit)) {
+            throw new IllegalArgumentException("Peaks in " + yUnits + " (Result.xml) are not in the Signal unit of their chromatogram "
+                    + "(signal file: " + chromatogramUnit + ")");
+        }
+        return peakUnit;
+    }
+
+    /**
+     * @param signalUnit the Signal unit of the signal the row was integrated on: heights and areas are written in its ASM unit
+     */
+    ChromatographyPeak mapPeakFromIntegrationRow(IntegrationRow row, SignalUnit signalUnit) {
         ChromatographyPeak peak = new ChromatographyPeak();
 
         if (row.retentionTimeMinutes() != null) {
@@ -24,15 +44,15 @@ public class PeakMapper {
 
         if (row.area() != null) {
             QuantityValue peakArea = new QuantityValue();
-            peakArea.setUnit(signalUnits.areaUnit());
-            peakArea.setValue(row.area() * signalUnits.heightScale());
+            peakArea.setUnit(signalUnit.asmAreaUnit());
+            peakArea.setValue(signalUnit.toAsm(row.area()));
             peak.setPeakArea(peakArea);
         }
 
         if (row.height() != null) {
             QuantityValue peakHeight = new QuantityValue();
-            peakHeight.setUnit(signalUnits.heightUnit());
-            peakHeight.setValue(row.height() * signalUnits.heightScale());
+            peakHeight.setUnit(signalUnit.asmUnit());
+            peakHeight.setValue(signalUnit.toAsm(row.height()));
             peak.setPeakHeight(peakHeight);
         }
 

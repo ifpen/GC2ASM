@@ -6,6 +6,7 @@ import fr.ifpen.allotropeconverters.gc.chemstation.infra.CompoundType;
 import fr.ifpen.allotropeconverters.gc.chemstation.chfile.ChFile;
 import fr.ifpen.allotropeconverters.gc.chemstation.domain.CompoundPeak;
 import fr.ifpen.allotropeconverters.gc.chemstation.domain.IntegrationRow;
+import fr.ifpen.allotropeconverters.gc.chemstation.domain.SignalUnit;
 import fr.ifpen.allotropeconverters.gc.chemstation.infra.ResultXmlReader;
 import fr.ifpen.allotropeconverters.gc.chemstation.service.PeakAssociationService;
 
@@ -67,12 +68,12 @@ public class MeasurementDocumentMapper {
                 deviceControlAggregateDocumentMapper.toDeviceControlAggregateDocument(signal));
 
         List<ChromatographyPeak> peaks = new ArrayList<>();
-        SignalUnits signalUnits = signal.integrationRows().isEmpty() ? null : SignalUnits.of(signal.xUnits(), signal.yUnits());
+        SignalUnit signalUnit = signal.integrationRows().isEmpty() ? null : PeakMapper.signalUnitOf(signal.xUnits(), signal.yUnits(), chFile.getSignalUnit());
         String signalDescUpper = signal.signalDescription().trim().toUpperCase();
 
         for (IntegrationRow row : signal.integrationRows()) {
             var matched = peakAssociationService.findCompoundFor(compoundIndex, signalDescUpper, row.retentionTimeMinutes());
-            ChromatographyPeak peak = peakMapper.mapPeakFromIntegrationRow(row, signalUnits);
+            ChromatographyPeak peak = peakMapper.mapPeakFromIntegrationRow(row, signalUnit);
             matched.ifPresent(compound -> peakMapper.identifyPeak(peak, (CompoundType) compound.jaxbCompound()));
             peaks.add(peak);
         }

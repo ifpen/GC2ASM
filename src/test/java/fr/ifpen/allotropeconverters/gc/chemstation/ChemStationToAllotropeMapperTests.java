@@ -273,7 +273,7 @@ class ChemStationToAllotropeMapperTests {
     }
 
     @Test
-    void writesPeakAreaAndHeightInTheUnitsOfTheirSignal() throws IOException {
+    void writesTcdPeakAreaAndHeightInMillivolts() throws IOException {
         ChemStationToAllotropeMapper mapper = new ChemStationToAllotropeMapperBuilder().withZoneId(TestConstants.TIME_ZONE_PARIS).build();
 
         GasChromatographySimpleModel embedSchema = mapper.fromFolder(TestConstants.RESOURCE_THREE_CHANNELS_D_FOLDER);
@@ -292,14 +292,14 @@ class ChemStationToAllotropeMapperTests {
         ChromatographyPeak identified = tcdPeaks.stream()
                 .filter(peak -> "5-STD-I-HYDROGENE".equals(peak.getWrittenName()))
                 .findFirst().orElseThrow();
-        // Heights and areas count 25 µV units: written in µV, times 25, like the chromatogram values.
-        Assertions.assertThat(identified.getPeakArea().getValue()).isCloseTo(3504.26416 * 25, Percentage.withPercentage(0.0001));
-        Assertions.assertThat(identified.getPeakArea().getUnit()).isEqualTo("µV.s");
-        Assertions.assertThat(identified.getPeakHeight().getValue()).isCloseTo(1586.716675 * 25, Percentage.withPercentage(0.0001));
-        Assertions.assertThat(identified.getPeakHeight().getUnit()).isEqualTo("µV");
+        // Heights and areas count 25 µV units: written in mV, the ASM unit of a voltage, like the chromatogram values.
+        Assertions.assertThat(identified.getPeakArea().getValue()).isCloseTo(3504.26416 * 25 / 1000, Percentage.withPercentage(0.0001));
+        Assertions.assertThat(identified.getPeakArea().getUnit()).isEqualTo("mV.s");
+        Assertions.assertThat(identified.getPeakHeight().getValue()).isCloseTo(1586.716675 * 25 / 1000, Percentage.withPercentage(0.0001));
+        Assertions.assertThat(identified.getPeakHeight().getUnit()).isEqualTo("mV");
         Assertions.assertThat(tcdPeaks).allSatisfy(peak -> {
-            Assertions.assertThat(peak.getPeakArea().getUnit()).isEqualTo("µV.s");
-            Assertions.assertThat(peak.getPeakHeight().getUnit()).isEqualTo("µV");
+            Assertions.assertThat(peak.getPeakArea().getUnit()).isEqualTo("mV.s");
+            Assertions.assertThat(peak.getPeakHeight().getUnit()).isEqualTo("mV");
         });
     }
 }

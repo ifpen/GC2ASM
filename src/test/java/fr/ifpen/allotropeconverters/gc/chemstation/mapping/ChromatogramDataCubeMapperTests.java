@@ -38,4 +38,15 @@ class ChromatogramDataCubeMapperTests {
         Assertions.assertEquals("electric current", measure.getConcept());
         Assertions.assertEquals("pA", measure.getUnit());
     }
+
+    @Test
+    void writesATcdChromatogramAsAVoltageInMillivolts() throws IOException {
+        ChromatogramDataCubeMapper mapper = new ChromatogramDataCubeMapper();
+
+        ChromatogramDataCube chromatogramDataCube = mapper.readChromatogramDataCube(TestConstants.RESOURCE_THREE_CHANNELS_D_TCD2B_CH_FILE);
+
+        ChromatogramMeasure measure = chromatogramDataCube.getCubeStructure().getMeasures().get(0);
+        Assertions.assertEquals("voltage", measure.getConcept());
+        Assertions.assertEquals("mV", measure.getUnit());
+    }
 }

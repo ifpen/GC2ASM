@@ -38,7 +38,7 @@ class ChFile179 extends ChFile {
         input.seek(DATA_START);
 
         for (int i = 0; i < numberOfPoints; i++) {
-            values.add(readLittleEndianDouble(input) * yScaling + yOffset);
+            values.add(toAsm(readLittleEndianDouble(input)));
         }
     }
 }

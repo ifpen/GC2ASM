@@ -4,6 +4,7 @@ import fr.ifpen.allotropeconverters.allotrope_models.*;
 import fr.ifpen.allotropeconverters.gc.MathUtils;
 import fr.ifpen.allotropeconverters.gc.chemstation.chfile.ChFile;
 import fr.ifpen.allotropeconverters.gc.chemstation.chfile.ChFileFactory;
+import fr.ifpen.allotropeconverters.gc.chemstation.domain.SignalUnit;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -22,13 +23,13 @@ class ChromatogramDataCubeMapper {
     ChromatogramDataCube readChromatogramDataCube(ChFile chFile) {
         ChromatogramDataCube chromatogramDataCube = new ChromatogramDataCube();
         chromatogramDataCube.setLabel(chFile.getDetector());
-        chromatogramDataCube.setCubeStructure(getCubeStructure(chFile.getDetector()));
+        chromatogramDataCube.setCubeStructure(getCubeStructure(chFile.getSignalUnit()));
         chromatogramDataCube.setData(createAllotropeDataFromChFile(chFile));
 
         return chromatogramDataCube;
     }
 
-    private ChromatogramDatacubeStructure getCubeStructure(String detector) {
+    private ChromatogramDatacubeStructure getCubeStructure(SignalUnit signalUnit) {
         ChromatogramDatacubeStructure cubeStructure = new ChromatogramDatacubeStructure();
 
         ChromatogramDimension firstDimension = new ChromatogramDimension();
@@ -38,14 +39,8 @@ class ChromatogramDataCubeMapper {
 
         ChromatogramMeasure firstMeasure = new ChromatogramMeasure();
         firstMeasure.setAtComponentDatatype(ChromatogramMeasure.AtComponentDatatypeEnum.DOUBLE);
-        if (detector.startsWith("FID")) {
-            firstMeasure.setConcept("electric current");
-            firstMeasure.setUnit("pA");
-
-        } else if (detector.startsWith("TCD")) {
-            firstMeasure.setConcept("electric potential");
-            firstMeasure.setUnit("mV");
-        }
+        firstMeasure.setConcept(signalUnit.concept());
+        firstMeasure.setUnit(signalUnit.asmUnit());
 
         List<ChromatogramDimension> dimensionList = List.of(firstDimension);
         List<ChromatogramMeasure> measureList = List.of(firstMeasure);

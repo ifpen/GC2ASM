@@ -29,6 +29,7 @@ public class TestConstants {
     public static final Path RESOURCE_V_181_D_CH_FILE = RESOURCE_V_181_D_FOLDER.resolve("FID1A.ch");
 
     public static final Path RESOURCE_THREE_CHANNELS_D_FOLDER = Path.of("src/test/resources/THREE-CHANNELS.D");
+    public static final Path RESOURCE_THREE_CHANNELS_D_TCD2B_CH_FILE = RESOURCE_THREE_CHANNELS_D_FOLDER.resolve("TCD2B.ch");
 
     private TestConstants() {}
 }

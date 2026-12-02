@@ -52,6 +52,25 @@ class AllotropeConversionToolsTests {
     }
 
     @Test
+    void returnsValidJsonForThreeChannels() throws Exception {
+        ChemStationToAllotropeMapper mapper = new ChemStationToAllotropeMapperBuilder().withZoneId(TestConstants.TIME_ZONE_PARIS).build();
+        convertAndAssertJson(TestConstants.RESOURCE_THREE_CHANNELS_D_FOLDER, mapper);
+    }
+
+    @Test
+    void writesAValidInjectionVolumeForASingleSignalFile() throws Exception {
+        ChemStationToAllotropeMapper mapper = new ChemStationToAllotropeMapperBuilder().withZoneId(TestConstants.TIME_ZONE_PARIS).build();
+        ObjectNode node = new AllotropeConversionTools(mapper).convertChFileToAllotropeTree(TestConstants.RESOURCE_V_179_D_CH_FILE);
+
+        // The whole document is not valid yet (no device document, no device control aggregate document):
+        // only the injection document is checked here.
+        List<com.networknt.schema.Error> errors = getJsonSchemaFromClasspath().validate(node.toString(), InputFormat.JSON);
+        Assertions.assertThat(errors)
+                  .extracting(com.networknt.schema.Error::toString)
+                  .noneMatch(error -> error.contains("injection document"));
+    }
+
+    @Test
     void readAllotropeFromInputStream() throws Exception {
         ChemStationToAllotropeMapper mapper = new ChemStationToAllotropeMapperBuilder().withZoneId(TestConstants.TIME_ZONE_PARIS).build();
         AllotropeConversionTools allotropeConversionTools = new AllotropeConversionTools(mapper);

@@ -14,6 +14,10 @@ _Avoid_: Channel (Empower's word), trace
 The unit ChemStation reports a signal in, possibly scaled, as in `25 µV` (values are then counts of 25 µV) or `pA`. Never written to the ASM Document: values are converted from it to the ASM unit.
 _Avoid_: YUnits, raw unit
 
+**Injection volume**:
+The volume ChemStation was set to inject, as Result.xml records it (`InjVolume`). Unknown when there is no Result.xml (a single signal file), when Result.xml gives no readable volume, or when the volume is negative: ChemStation writes a negative number such as `-2` when it has no volume to give. An unknown injection volume is written as a Placeholder.
+_Avoid_: actual injection volume (`ActInjVolume`, what was really injected)
+
 ### ASM side
 
 **ASM Document**:
@@ -31,3 +35,7 @@ _Avoid_: Datacube, trace, signal (for the written data)
 **ASM unit**:
 The unit the ASM schema imposes on a Measurement's Chromatogram and peaks for what its detector measures: `pA` for an electric current, `mV` for a voltage. A signal in any other kind of unit is refused rather than written in a false unit.
 _Avoid_: Target unit, standard unit
+
+**Placeholder**:
+A value written only because the ASM schema requires one where the true value is unknown. It always comes with an error document in the same Measurement naming the field it stands in for, so a reader can tell it from a real value.
+_Avoid_: default value, dummy, NaN

@@ -8,6 +8,10 @@ A Java converter from GC proprietary data to Allotrope's ASM data.
 A project from [IFP Energies Nouvelles][ifpen], a public research, innovation and
 training organization in the fields of energy, transport and the environment.
 
+> [!IMPORTANT]
+> Some values in a converted ASM Document are placeholders, or are missing, because ChemStation does not record them.
+> Read [Output caveats](docs/output-caveats.md) before trusting converted values.
+
 ## Usage
 
 ```java

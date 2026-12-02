@@ -57,8 +57,7 @@ public class MeasurementDocumentMapper {
         measurement.setSampleDocument(sample);
 
 
-        GcInjectionDocument injection = injectionDocumentMapper.toInjectionDocument(resultData);
-        measurement.setInjectionDocument(injection);
+        injectionDocumentMapper.setInjection(measurement, resultData);
 
 
         measurement.setDeviceControlAggregateDocument(
@@ -93,8 +92,7 @@ public class MeasurementDocumentMapper {
         GcChromatographyColumnDocument column = columnInformationMapper.getDefaultColumnInformation();
         measurementDocument.setChromatographyColumnDocument(column);
 
-        GcInjectionDocument injectionDocument = injectionDocumentMapper.toInjectionDocument(chFile);
-        measurementDocument.setInjectionDocument(injectionDocument);
+        injectionDocumentMapper.setInjection(measurementDocument, chFile);
 
         GcSampleDocument sampleDocument = sampleDocumentMapper.toSampleDocument(chFile);
         measurementDocument.setSampleDocument(sampleDocument);

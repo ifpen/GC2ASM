@@ -14,6 +14,22 @@ import java.util.List;
 
 class ChemStationToAllotropeMapperTests {
 
+    private static final String SIGNAL_FILE_HAS_NO_INJECTION_VOLUME =
+            "Injection volume unknown: a single signal file does not record it";
+
+    private static void assertInjectionVolumePlaceholder(GcMeasurementDocument measurementDocument, String expectedError) {
+        Assertions.assertThat(measurementDocument.getInjectionDocument().getInjectionVolumeSetting().getValue()).isEqualTo(0.0);
+        Assertions.assertThat(measurementDocument.getInjectionDocument().getInjectionVolumeSetting().getUnit())
+                  .isEqualTo(MicrolitersQuantityValue.UnitEnum.Micro_L);
+        Assertions.assertThat(measurementDocument.getErrorAggregateDocument()).isNotNull();
+        Assertions.assertThat(measurementDocument.getErrorAggregateDocument().getErrorDocument())
+                  .singleElement()
+                  .satisfies(error -> {
+                      Assertions.assertThat(error.getError()).isEqualTo(expectedError);
+                      Assertions.assertThat(error.getErrorFeature()).isEqualTo("injection volume setting");
+                  });
+    }
+
     private static void assertV179Schema(GasChromatographySimpleModel embedSchema, boolean additionalAssertions) {
         Assertions.assertThat(embedSchema).isNotNull();
 
@@ -48,9 +64,11 @@ class ChemStationToAllotropeMapperTests {
 
         if (additionalAssertions) {
             Assertions.assertThat(injectionDocument.getInjectionIdentifier()).isEqualTo("1");
+            // Result.xml: <InjVolume>0.5</InjVolume>
             Assertions.assertThat(injectionDocument.getInjectionVolumeSetting().getValue()).isEqualTo(0.5);
+            Assertions.assertThat(measurementDocument.getErrorAggregateDocument()).isNull();
         } else {
-            Assertions.assertThat(injectionDocument.getInjectionVolumeSetting().getValue()).isNaN();
+            assertInjectionVolumePlaceholder(measurementDocument, SIGNAL_FILE_HAS_NO_INJECTION_VOLUME);
         }
 
         Assertions.assertThat(gasChromatographyDocument.getDeviceMethodIdentifier()).isEqualTo("DET401.M");
@@ -123,9 +141,11 @@ class ChemStationToAllotropeMapperTests {
 
         if (additionalAssertions) {
             Assertions.assertThat(injectionDocument.getInjectionIdentifier()).isEqualTo("1");
+            // Result.xml: <InjVolume>1</InjVolume>
             Assertions.assertThat(injectionDocument.getInjectionVolumeSetting().getValue()).isEqualTo(1);
+            Assertions.assertThat(measurementDocument.getErrorAggregateDocument()).isNull();
         } else {
-            Assertions.assertThat(injectionDocument.getInjectionVolumeSetting().getValue()).isNaN();
+            assertInjectionVolumePlaceholder(measurementDocument, SIGNAL_FILE_HAS_NO_INJECTION_VOLUME);
         }
 
         Assertions.assertThat(gasChromatographyDocument.getDeviceMethodIdentifier()).isEqualTo("DET3300.M");
@@ -217,6 +237,22 @@ class ChemStationToAllotropeMapperTests {
                 .get(0)
                 .getMeasurementAggregateDocument()
                 .getMeasurementDocument()).hasSize(3);
+    }
+
+    @Test
+    void writesNegativeInjectionVolumeAsPlaceholderInEveryMeasurement() throws IOException {
+        ChemStationToAllotropeMapper mapper = new ChemStationToAllotropeMapperBuilder().withZoneId(TestConstants.TIME_ZONE_PARIS).build();
+
+        GasChromatographySimpleModel embedSchema = mapper.fromFolder(TestConstants.RESOURCE_THREE_CHANNELS_D_FOLDER);
+
+        // Result.xml: <InjVolume>-2</InjVolume>, ChemStation's way of giving no volume.
+        Assertions.assertThat(embedSchema.getGasChromatographyAggregateDocument()
+                                         .getGasChromatographyDocument().get(0)
+                                         .getMeasurementAggregateDocument()
+                                         .getMeasurementDocument())
+                  .hasSize(3)
+                  .allSatisfy(measurement -> assertInjectionVolumePlaceholder(
+                          measurement, "Injection volume unknown: ChemStation reports InjVolume -2"));
     }
 
     @Test

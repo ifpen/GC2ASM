@@ -14,34 +14,38 @@ training organization in the fields of energy, transport and the environment.
 
 ## Usage
 
+Pass a ChemStation run folder and a `.ch` file as the two arguments. For folder conversion, channel filenames (such as `FID1A.ch`) are resolved from the detector and signal names in `Result.xml`.
+
+ChemStation injection timestamps are interpreted as UTC by default. If the instrument records local times, pass its time zone to `withZoneId`, as shown below.
+
 ```java
-import fr.ifpen.allotropeconverters.gc.GcToAllotropeJsonConverter;
-import fr.ifpen.allotropeconverters.gc.chemstation.ChemStationToAllotropeMapper;
+import fr.ifpen.allotropeconverters.allotrope_models.gc.GasChromatographySimpleModel;
+import fr.ifpen.allotropeconverters.gc.AllotropeConversionTools;
 import fr.ifpen.allotropeconverters.gc.chemstation.ChemStationToAllotropeMapperBuilder;
+import jakarta.xml.bind.JAXBException;
 
-Path folderPath = "path to folder containing .ch, .xml and .txt files";
-Path filePath = "path to .ch file";
+import java.io.IOException;
+import java.nio.file.Path;
+import java.time.ZoneId;
 
-// Using default mapper
-GcToAllotropeJsonConverter converter = new GcToAllotropeJsonConverter();
+public class Example {
+    public static void main(String[] args) throws IOException, JAXBException {
+        Path folderPath = Path.of(args[0]);
+        Path filePath = Path.of(args[1]);
+        AllotropeConversionTools converter = new AllotropeConversionTools();
 
-// Conversion from folder to Allotrope JSON
-GasChromatographyTabularEmbedSchema allotropeFromFolder = converter.convertFolderToAllotrope(folderPath);
+        GasChromatographySimpleModel fromFolder = converter.convertFolderToAllotrope(folderPath);
+        GasChromatographySimpleModel fromFile = converter.convertChFileToAllotrope(filePath);
+        System.out.println(AllotropeConversionTools.schema(fromFolder).toPrettyString());
+        System.out.println(AllotropeConversionTools.schema(fromFile).toPrettyString());
 
-// Conversion from .ch file to Allotrope JSON
-GasChromatographyTabularEmbedSchema allotropeFromFile = converter.convertChFileToAllotrope(filePath);
-
-
-// ChemStation to Allotrope mapper can be customized
-ChemStationToAllotropeMapperBuilder builder = new ChemStationToAllotropeMapperBuilder();
-ChemStationToAllotropeMapper mapper = builder.withZoneId(ZoneId.of("Europe/Paris"))
-                                             .withChFilename("file.ch")
-                                             .withResultXmlFilename("file.xml")
-                                             .build();
-GcToAllotropeJsonConverter customizedConverter = new GcToAllotropeJsonConverter(mapper);
-
-// Convert folders and files
-// [...]
+        AllotropeConversionTools localTimeConverter = new AllotropeConversionTools(
+                new ChemStationToAllotropeMapperBuilder()
+                        .withZoneId(ZoneId.of("Europe/Paris"))
+                        .build());
+        System.out.println(localTimeConverter.convertFolderToAllotropeTree(folderPath).toPrettyString());
+    }
+}
 ```
 
 ## Development

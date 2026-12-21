@@ -87,7 +87,7 @@
         <dependency>
             <groupId>fr.ifpen.allotropeconverters</groupId>
             <artifactId>allotrope-models-gc</artifactId>
-            <version>2026.09.0-beta4</version>
+            <version>2026.12.0</version>
         </dependency>
         <dependency>
             <groupId>org.assertj</groupId>
